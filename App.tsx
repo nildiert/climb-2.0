@@ -3,9 +3,11 @@ import {
   SafeAreaView,
   ScrollView,
   StatusBar,
+  StyleProp,
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from 'react-native';
 
 import FileIcon from './components/FileIcon';
@@ -47,7 +49,7 @@ export default function App() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.hero, isLarge && styles.heroLarge]}>
+        <View style={[styles.hero, isLarge ? styles.heroLarge : styles.heroStack]}>
           <View style={styles.heroCopy}>
             <Text style={styles.tag}>Climb 2.0</Text>
             <Text style={styles.title}>Convierte tus datos en decisiones.</Text>
@@ -56,8 +58,17 @@ export default function App() {
               sin pelearse con hojas de cálculo.
             </Text>
             <View style={[styles.actions, isLarge && styles.actionsRow]}>
-              <AppButton label="Probar demo" onPress={() => {}} />
-              <AppButton label="Hablar con ventas" variant="secondary" onPress={() => {}} />
+              <AppButton
+                label="Probar demo"
+                onPress={() => {}}
+                style={[styles.primaryAction, isLarge && styles.primaryActionRow]}
+              />
+              <AppButton
+                label="Hablar con ventas"
+                variant="secondary"
+                onPress={() => {}}
+                style={[styles.secondaryAction, isLarge && styles.secondaryActionRow]}
+              />
             </View>
             <View style={styles.statsRow}>
               {stats.map((stat) => (
@@ -68,7 +79,9 @@ export default function App() {
               ))}
             </View>
           </View>
-          <View style={[styles.heroGraphic, isLarge && styles.heroGraphicLarge]}>
+          <View
+            style={[styles.heroGraphic, isLarge && styles.heroGraphicLarge, !isLarge && styles.heroGraphicSpacing]}
+          >
             <UploadImg />
             <View style={styles.heroBadges}>
               <FileIcon label="CSV" />
@@ -80,8 +93,16 @@ export default function App() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>¿Qué obtienes al usar Climb?</Text>
           <View style={[styles.featuresGrid, isLarge && styles.featuresGridLarge]}>
-            {features.map((feature) => (
-              <FeatureCard key={feature.title} {...feature} />
+            {features.map((feature, index) => (
+              <FeatureCard
+                key={feature.title}
+                {...feature}
+                style={[
+                  styles.featureCard,
+                  !isLarge && index < features.length - 1 && styles.featureCardSpacing,
+                  isLarge && styles.featureCardLarge,
+                ]}
+              />
             ))}
           </View>
         </View>
@@ -93,11 +114,12 @@ export default function App() {
 interface FeatureCardProps {
   title: string;
   description: string;
+  style?: StyleProp<ViewStyle>;
 }
 
-function FeatureCard({ title, description }: FeatureCardProps) {
+function FeatureCard({ title, description, style }: FeatureCardProps) {
   return (
-    <View style={styles.featureCard}>
+    <View style={style}>
       <Text style={styles.featureTitle}>{title}</Text>
       <Text style={styles.featureDescription}>{description}</Text>
     </View>
@@ -114,21 +136,22 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 24,
-    gap: 32,
+    paddingBottom: 48,
   },
   hero: {
     backgroundColor: '#0f172a',
     borderRadius: 32,
     padding: 24,
-    gap: 24,
   },
   heroLarge: {
     flexDirection: 'row',
     alignItems: 'center',
   },
+  heroStack: {
+    marginBottom: 24,
+  },
   heroCopy: {
     flex: 1,
-    gap: 16,
   },
   heroGraphic: {
     flex: 1,
@@ -140,6 +163,9 @@ const styles = StyleSheet.create({
   heroGraphicLarge: {
     maxWidth: 420,
   },
+  heroGraphicSpacing: {
+    marginTop: 24,
+  },
   heroBadges: {
     marginTop: 24,
     flexDirection: 'row',
@@ -149,35 +175,53 @@ const styles = StyleSheet.create({
     color: '#a5f3fc',
     fontWeight: '600',
     letterSpacing: 1,
+    marginBottom: 4,
   },
   title: {
     fontSize: 36,
     fontWeight: '800',
     color: '#f8fafc',
+    marginBottom: 8,
   },
   subtitle: {
     color: '#cbd5f5',
     fontSize: 16,
     lineHeight: 22,
+    marginBottom: 16,
   },
   actions: {
     flexDirection: 'column',
-    gap: 12,
   },
   actionsRow: {
     flexDirection: 'row',
   },
+  primaryAction: {
+    marginBottom: 12,
+  },
+  primaryActionRow: {
+    marginBottom: 0,
+    marginRight: 12,
+  },
+  secondaryAction: {
+    marginLeft: 0,
+  },
+  secondaryActionRow: {
+    marginLeft: 0,
+    marginBottom: 0,
+  },
   statsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
+    marginTop: 16,
   },
   statBox: {
     backgroundColor: '#082f49',
     padding: 16,
     borderRadius: 16,
     minWidth: 100,
-    flex: 1,
+    flexGrow: 1,
+    marginRight: 12,
+    marginBottom: 12,
   },
   statValue: {
     color: '#e0f2fe',
@@ -192,7 +236,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 32,
     padding: 24,
-    gap: 16,
+    marginTop: 24,
   },
   sectionTitle: {
     fontSize: 24,
@@ -200,16 +244,27 @@ const styles = StyleSheet.create({
     color: '#0f172a',
   },
   featuresGrid: {
-    gap: 16,
+    flexDirection: 'column',
+    marginTop: 20,
   },
   featuresGridLarge: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
   },
   featureCard: {
     backgroundColor: '#f0fdfa',
     borderRadius: 24,
     padding: 20,
     flex: 1,
+  },
+  featureCardSpacing: {
+    marginBottom: 16,
+  },
+  featureCardLarge: {
+    marginRight: 16,
+    marginBottom: 16,
+    flexBasis: '30%',
   },
   featureTitle: {
     fontSize: 18,

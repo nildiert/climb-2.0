@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, StyleProp, ViewStyle } from 'react-native';
 
 export type AppButtonVariant = 'primary' | 'secondary';
 
@@ -6,7 +6,7 @@ interface Props {
   label: string;
   onPress?: () => void;
   variant?: AppButtonVariant;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export default function AppButton({
