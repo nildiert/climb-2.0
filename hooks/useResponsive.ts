@@ -1,0 +1,1 @@
+export function useResponsive(){ return { isLarge:false }; }
